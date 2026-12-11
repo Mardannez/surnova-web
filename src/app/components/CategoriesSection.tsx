@@ -34,7 +34,7 @@ export default function CategoriesSection() {
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-end justify-between mb-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-accent mb-1">Explorar</p>
+            <p className="section-label">Explorar</p>
             <h2 className="text-section-title text-foreground">Categorías</h2>
           </div>
           <Link href="/catalog" className="text-sm font-semibold text-primary hover:text-secondary transition-colors flex items-center gap-1">

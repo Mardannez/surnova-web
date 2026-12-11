@@ -23,12 +23,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'SURNOVA — Tecnología que transforma',
     description: 'Laptops, computadoras, gaming y componentes. Tienda tecnológica con cobertura nacional en Honduras.',
-    images: [{ url: '/assets/images/app_logo.png', width: 1200, height: 630 }],
+    images: [{ url: '/icons/icon-512x512.png', width: 512, height: 512, alt: 'SURNOVA' }],
     locale: 'es_HN',
     type: 'website',
-  },
-  icons: {
-    icon: [{ url: '/favicon.ico', type: 'image/x-icon' }],
   },
 };
 

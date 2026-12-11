@@ -49,10 +49,7 @@ export default function AuthContent() {
         />
 
         <div className="relative z-10">
-          <div className="flex items-center gap-3">
-            <AppLogo size={36} />
-            <span className="font-extrabold text-2xl text-white tracking-tight">SURNOVA</span>
-          </div>
+          <AppLogo width={192} className="rounded-lg" />
         </div>
 
         <div className="relative z-10 flex flex-col gap-6">
@@ -94,7 +91,7 @@ export default function AuthContent() {
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="flex items-center gap-2 mb-8 lg:hidden">
-            <AppLogo size={28} />
+            <AppLogo variant="symbol-dark" width={32} alt="" className="rounded-md" />
             <span className="font-extrabold text-xl text-foreground">SURNOVA</span>
           </div>
 

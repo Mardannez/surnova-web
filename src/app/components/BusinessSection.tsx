@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import Icon from '@/components/ui/AppIcon';
+import AppLogo from '@/components/ui/AppLogo';
 
 const BUSINESS_FEATURES = [
   { icon: 'BuildingOfficeIcon', title: 'Cotizaciones personalizadas', desc: 'Precios especiales para compras en volumen' },
@@ -47,8 +48,14 @@ export default function BusinessSection() {
           {/* Left */}
           <div className="flex flex-col gap-6">
             <div className="reveal-up">
-              <p className="text-xs font-bold uppercase tracking-widest text-accent mb-1">Empresas</p>
-              <h2 className="text-section-title text-foreground">SURNOVA Business</h2>
+              <h2>
+                <AppLogo
+                  variant="business"
+                  width={240}
+                  alt="SURNOVA Business"
+                  className="rounded-xl"
+                />
+              </h2>
               <p className="text-muted-foreground mt-3 leading-relaxed">
                 Equipamos empresas, instituciones y equipos de trabajo con tecnología confiable. Cotizaciones personalizadas para compras en volumen.
               </p>

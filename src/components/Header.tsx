@@ -58,11 +58,9 @@ export default function Header() {
         {/* Main header */}
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <AppLogo size={32} />
-            <span className="font-extrabold text-xl tracking-tight text-white hidden sm:block">
-              SURNOVA
-            </span>
+          <Link href="/" aria-label="SURNOVA, inicio" className="shrink-0">
+            <AppLogo variant="symbol" width={36} alt="" className="sm:hidden" />
+            <AppLogo width={152} alt="" className="hidden rounded-md sm:block" />
           </Link>
 
           {/* Search - prominent */}

@@ -32,7 +32,7 @@ export default function FeaturedProductsSection() {
       <div className="max-w-7xl mx-auto px-4">
         <div className="reveal-up flex items-end justify-between mb-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-accent mb-1">Selección</p>
+            <p className="section-label">Selección</p>
             <h2 className="text-section-title text-foreground">Productos Destacados</h2>
           </div>
           <Link href="/catalog" className="text-sm font-semibold text-primary hover:text-secondary transition-colors">

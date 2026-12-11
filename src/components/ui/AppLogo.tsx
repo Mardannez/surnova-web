@@ -1,50 +1,36 @@
-'use client';
+import Image from 'next/image';
 
-import React, { memo, useMemo } from 'react';
-import AppIcon from './AppIcon';
-import AppImage from './AppImage';
+const logos = {
+  full: '/branding/logo.svg',
+  symbol: '/branding/isotipo.svg',
+  'symbol-dark': '/branding/isotipo-oscuro.svg',
+  business: '/branding/divisions/business.svg',
+  store: '/branding/divisions/store.svg',
+};
 
 interface AppLogoProps {
-  src?: string; // Image source (optional)
-  iconName?: string; // Icon name when no image
-  size?: number; // Size for icon/image
-  className?: string; // Additional classes
-  onClick?: () => void; // Click handler
+  variant?: keyof typeof logos;
+  width: number;
+  alt?: string;
+  className?: string;
 }
 
-const AppLogo = memo(function AppLogo({
-  src = '/assets/images/app_logo.png',
-  iconName = 'SparklesIcon',
-  size = 64,
+export default function AppLogo({
+  variant = 'full',
+  width,
+  alt = 'SURNOVA',
   className = '',
-  onClick,
 }: AppLogoProps) {
-  // Memoize className calculation
-  const containerClassName = useMemo(() => {
-    const classes = ['flex items-center'];
-    if (onClick) classes.push('cursor-pointer hover:opacity-80 transition-opacity');
-    if (className) classes.push(className);
-    return classes.join(' ');
-  }, [onClick, className]);
+  const height = variant.startsWith('symbol') ? width : Math.round((width * 472) / 1608);
 
   return (
-    <div className={containerClassName} onClick={onClick}>
-      {/* Show image if src provided, otherwise show icon */}
-      {src ? (
-        <AppImage
-          src={src}
-          alt="Logo" 
-          width={size}
-          height={size}
-          className="flex-shrink-0"
-          priority={true}
-          unoptimized={src.endsWith('.svg')}
-        />
-      ) : (
-        <AppIcon name={iconName} size={size} className="flex-shrink-0" />
-      )}
-    </div>
+    <Image
+      src={logos[variant]}
+      alt={alt}
+      width={width}
+      height={height}
+      className={`h-auto max-w-full ${className}`}
+      unoptimized
+    />
   );
-});
-
-export default AppLogo;
+}

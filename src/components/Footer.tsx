@@ -10,12 +10,11 @@ export default function Footer() {
         {/* Main row */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           {/* Brand */}
-          <div className="flex items-center gap-3">
-            <AppLogo size={32} />
-            <div>
-              <span className="font-extrabold text-lg text-white tracking-tight block">SURNOVA</span>
-              <span className="text-xs text-white/40 tracking-wide">Tecnología que transforma.</span>
-            </div>
+          <div className="flex flex-col gap-2">
+            <Link href="/" aria-label="SURNOVA, inicio">
+              <AppLogo width={168} alt="" className="rounded-md" />
+            </Link>
+            <span className="text-xs text-white/40 tracking-wide">Tecnología que transforma.</span>
           </div>
 
           {/* Links */}
