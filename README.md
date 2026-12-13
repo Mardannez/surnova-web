@@ -28,6 +28,12 @@ yarn dev
 
 3. Open [http://localhost:4028](http://localhost:4028) with your browser to see the result.
 
+## Banners de inicio
+
+La portada consulta `GET /main-promotions/` desde el servidor web y usa `results` de la respuesta paginada. La URL base es `http://127.0.0.1:8000/api/v1` en desarrollo y `https://surnova-api.vercel.app/api/v1` en producción. Puedes cambiarla con `SURNOVA_API_URL` en el entorno correspondiente. Las imágenes públicas devueltas por la API se cargan directamente desde su URL.
+
+Activa una promoción con imagen, producto y variante activos en Django Admin para verla en el carrusel. Si la API devuelve una lista vacía o no está disponible, la portada muestra un enlace al catálogo.
+
 ## 📁 Project Structure
 
 ```
