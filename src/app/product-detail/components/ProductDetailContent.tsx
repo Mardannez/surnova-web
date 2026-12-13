@@ -4,11 +4,10 @@ import Link from 'next/link';
 import AppImage from '@/components/ui/AppImage';
 import Icon from '@/components/ui/AppIcon';
 import ProductCard from '@/components/ProductCard';
-import { PRODUCTS, formatPrice } from '@/lib/mockData';
+import { PRODUCTS, formatPrice, type Product } from '@/lib/mockData';
+import TechnicalSpecifications from './TechnicalSpecifications';
 
-export default function ProductDetailContent() {
-  // Mock: use first product as detail
-  const product = PRODUCTS?.[0];
+export default function ProductDetailContent({ product }: { product: Product }) {
   const relatedProducts = PRODUCTS?.filter(p => p?.category === product?.category && p?.id !== product?.id)?.slice(0, 4);
 
   const [selectedImage, setSelectedImage] = useState(0);
@@ -211,21 +210,7 @@ export default function ProductDetailContent() {
           </div>
         </div>
       </div>
-      {/* Specs */}
-      <div className="mb-16">
-        <h2 className="text-xl font-bold text-foreground mb-6">Especificaciones técnicas</h2>
-        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
-          {Object.entries(product?.specs)?.map(([key, value], i) => (
-            <div
-              key={key}
-              className={`flex items-center gap-4 px-6 py-4 ${i % 2 === 0 ? 'bg-muted/30' : 'bg-card'}`}
-            >
-              <span className="text-sm font-bold text-muted-foreground w-40 shrink-0">{key}</span>
-              <span className="text-sm font-semibold text-foreground">{value}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <TechnicalSpecifications specs={product.specs} />
       {/* Related */}
       {relatedProducts?.length > 0 && (
         <div>
