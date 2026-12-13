@@ -8,13 +8,18 @@ import FeaturedProductsSection from '@/app/components/FeaturedProductsSection';
 import OffersSection from '@/app/components/OffersSection';
 import GamingSection from '@/app/components/GamingSection';
 import BusinessSection from '@/app/components/BusinessSection';
+import { getMainPromotions } from '@/lib/mainPromotions';
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const promotions = await getMainPromotions();
+
   return (
     <>
       <Header />
       <main>
-        <HeroSection />
+        <HeroSection slides={promotions} />
         <CategoriesSection />
         <FeaturedProductsSection />
         <OffersSection />
