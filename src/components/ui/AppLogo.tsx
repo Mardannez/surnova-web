@@ -6,6 +6,10 @@ const logos = {
   'symbol-dark': '/branding/isotipo-oscuro.svg',
   business: '/branding/divisions/business.svg',
   store: '/branding/divisions/store.svg',
+  solutions: '/branding/divisions/solutions.svg',
+  ai: '/branding/divisions/ai.svg',
+  services: '/branding/divisions/services.svg',
+  digital: '/branding/divisions/digital.svg',
 };
 
 interface AppLogoProps {

@@ -1,11 +1,10 @@
 'use client';
 import React, { useState } from 'react';
 import Icon from '@/components/ui/AppIcon';
+import { enterpriseWhatsApp } from '@/lib/site';
 
 export default function WhatsAppButton() {
   const [tooltip, setTooltip] = useState(false);
-  const WA_NUMBER = '50499999999';
-  const WA_MESSAGE = encodeURIComponent('Hola SURNOVA, quiero información sobre sus productos.');
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
@@ -15,7 +14,7 @@ export default function WhatsAppButton() {
         </div>
       )}
       <a
-        href={`https://wa.me/${WA_NUMBER}?text=${WA_MESSAGE}`}
+        href={enterpriseWhatsApp('Hola SURNOVA, quiero información sobre sus productos.')}
         target="_blank"
         rel="noopener noreferrer"
         onMouseEnter={() => setTooltip(true)}

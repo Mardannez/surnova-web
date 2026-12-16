@@ -83,6 +83,28 @@ Build the application for production:
 npm run build
 ```
 
+## SURNOVA TECH · Divisiones empresariales
+
+La tienda conserva la ruta principal. El menú, las tarjetas, el pie y el mapa del sitio
+usan `src/lib/divisions.ts`. La ruta `src/app/[division]/page.tsx` genera las cinco páginas
+admitidas. Las divisiones con líneas previstas se muestran en desarrollo.
+
+En `/solutions`, el diagnóstico valida siete campos y permite revisar el borrador.
+Al abrir WhatsApp, los datos se incluyen en el enlace al número configurado en
+`src/lib/site.ts`. El usuario debe enviar el mensaje allí. La cotización de la portada
+también abre WhatsApp. La web no guarda solicitudes ni confirma su recepción.
+
+Queda pendiente conectar un endpoint de solicitudes cuando exista. Deberá validar los
+datos en el servidor, gestionar los errores y confirmar la recepción antes de mostrar
+un mensaje de éxito. No se incluyen credenciales en el frontend.
+
+### Imagen de Solutions
+
+Se creó `public/assets/images/solutions.png` con la herramienta integrada de generación
+de imágenes. Se usó el siguiente prompt.
+
+> Fotografía editorial horizontal 4:3 de dos profesionales latinoamericanos de ingeniería de software revisando una aplicación empresarial en una oficina moderna. Primer plano de una laptop con un panel de datos y un monitor con código, luz natural lateral, tonos azul nocturno y detalles lima. Sin logos ni textos superpuestos.
+
 ## 📚 Learn More
 
 To learn more about Next.js, take a look at the following resources:

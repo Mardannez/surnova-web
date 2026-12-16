@@ -8,6 +8,7 @@ import FeaturedProductsSection from '@/app/components/FeaturedProductsSection';
 import OffersSection from '@/app/components/OffersSection';
 import GamingSection from '@/app/components/GamingSection';
 import BusinessSection from '@/app/components/BusinessSection';
+import EcosystemSection from '@/app/components/EcosystemSection';
 import { getMainPromotions } from '@/lib/mainPromotions';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,7 @@ export default async function HomePage() {
         <OffersSection />
         <GamingSection />
         <BusinessSection />
+        <EcosystemSection />
       </main>
       <Footer />
       <WhatsAppButton />
