@@ -3,15 +3,44 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AppLogo from '@/components/ui/AppLogo';
 import Icon from '@/components/ui/AppIcon';
-import EnterpriseMenu from './EnterpriseMenu';
+import NavMenu from './NavMenu';
+import { enterprise } from '@/lib/divisions';
+import { categoryHref, type CatalogList, type Category } from '@/lib/catalog';
 
 const NAV_LINKS = [
-  { label: 'Categorías', href: '/catalog' },
   { label: 'Ofertas', href: '/catalog?filter=ofertas' },
   { label: 'Gaming', href: '/catalog?category=gaming' },
 ];
 
-export default function Header() {
+export default function Header({ categories }: { categories?: CatalogList<Category> }) {
+  const [loaded, setLoaded] = useState<CatalogList<Category>>();
+  const data = categories ?? loaded;
+  const [loading, setLoading] = useState(false);
+  async function loadMenu() {
+    if (categories || loading || (loaded && !loaded.error)) return;
+    setLoading(true);
+    try {
+      const response = await fetch('/api/categories', { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      setLoaded(await response.json());
+    } catch {
+      setLoaded({ items: [], error: 'Error al cargar las categorías desde la API.' });
+    } finally {
+      setLoading(false);
+    }
+  }
+  const categoryMenu = (
+    <NavMenu
+      label="Categorías"
+      links={[
+        { name: 'Todas las categorías', href: '/catalog' },
+        ...(data?.items ?? []).map(({ name, slug }) => ({ name, href: categoryHref(slug) })),
+      ]}
+      message={loading ? 'Cargando categorías…' : data?.error}
+      onOpen={loadMenu}
+      onNavigate={() => setMobileOpen(false)}
+    />
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [cartCount] = useState(2);
@@ -93,6 +122,7 @@ export default function Header() {
 
           {/* Desktop nav icons */}
           <div className="hidden lg:flex items-center gap-1">
+            {categoryMenu}
             {NAV_LINKS?.map((link) => (
               <Link
                 key={link?.label}
@@ -102,7 +132,7 @@ export default function Header() {
                 {link?.label}
               </Link>
             ))}
-            <EnterpriseMenu />
+            <NavMenu label="Soluciones empresariales" links={enterprise} accent />
           </div>
 
           {/* Action icons */}
@@ -148,6 +178,7 @@ export default function Header() {
         {mobileOpen && (
           <div className="lg:hidden max-h-[calc(100dvh-105px)] overflow-y-auto overscroll-contain bg-primary border-t border-white/10 backdrop-blur-xl">
             <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
+              {categoryMenu}
               {NAV_LINKS?.map((link) => (
                 <Link
                   key={link?.label}
@@ -158,7 +189,12 @@ export default function Header() {
                   {link?.label}
                 </Link>
               ))}
-              <EnterpriseMenu onNavigate={() => setMobileOpen(false)} />
+              <NavMenu
+                label="Soluciones empresariales"
+                links={enterprise}
+                accent
+                onNavigate={() => setMobileOpen(false)}
+              />
               <div className="border-t border-white/10 mt-2 pt-2 flex flex-col gap-1">
                 <Link
                   href="/sign-up-login"

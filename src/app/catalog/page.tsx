@@ -4,7 +4,8 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import CatalogContent from '@/app/catalog/components/CatalogContent';
 import AppLogo from '@/components/ui/AppLogo';
-import { enterpriseWhatsApp } from '@/lib/site';
+import { getCategories, getProducts } from '@/lib/catalogApi';
+import { redirect } from 'next/navigation';
 
 export const metadata = {
   title: 'Catálogo de Productos | SURNOVA Honduras',
@@ -18,33 +19,32 @@ export default async function CatalogPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { category, filter, promotion } = await searchParams;
-  const initialCategory = typeof category === 'string' ? category : 'all';
+  if (typeof promotion === 'string' && /^[-\w]+$/.test(promotion))
+    redirect('/product-detail?slug=' + encodeURIComponent(promotion));
+  const selectedCategory = typeof category === 'string' && category ? category : undefined;
   const offers = filter === 'ofertas';
-  const model =
-    typeof promotion === 'string' && /^[a-z0-9-]{1,100}$/i.test(promotion)
-      ? promotion.replaceAll('-', ' ')
-      : null;
+  const [categories, products] = await Promise.all([
+    getCategories(),
+    getProducts(selectedCategory),
+  ]);
   return (
     <>
-      <Header />
+      <Header categories={categories} />
       <main className="min-h-screen bg-background">
         <div className="mx-auto max-w-7xl px-4 pt-6">
           <AppLogo variant="store" width={192} alt="SURNOVA Store" className="rounded-lg" />
-          {model && (
-            <p className="mt-6 rounded-xl bg-white p-4 text-sm text-primary">
-              Aún no hay ficha para <strong className="uppercase">{model}</strong>.{' '}
-              <a
-                href={enterpriseWhatsApp(`Hola, quisiera consultar la promoción de ${model}.`)}
-                className="font-bold underline"
-              >
-                Consultar promoción por WhatsApp
-              </a>
+          {categories.error && (
+            <p role="alert" className="mt-4 text-red-800">
+              {categories.error}
             </p>
           )}
         </div>
         <CatalogContent
-          key={JSON.stringify([initialCategory, offers, model])}
-          initialCategory={initialCategory}
+          key={JSON.stringify([selectedCategory, offers])}
+          selectedCategory={selectedCategory}
+          categories={categories.items}
+          products={products.items}
+          error={products.error}
           offers={offers}
         />
       </main>

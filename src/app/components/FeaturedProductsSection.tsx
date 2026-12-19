@@ -2,16 +2,15 @@
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
-import { getFeaturedProducts } from '@/lib/mockData';
+import { type CatalogProduct } from '@/lib/catalog';
 
-export default function FeaturedProductsSection() {
+export default function FeaturedProductsSection({ products }: { products: CatalogProduct[] }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const products = getFeaturedProducts();
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach(entry => {
+        entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const items = entry.target.querySelectorAll('.reveal-up');
             items.forEach((el, i) => {
@@ -35,18 +34,17 @@ export default function FeaturedProductsSection() {
             <p className="section-label">Selección</p>
             <h2 className="text-section-title text-foreground">Productos Destacados</h2>
           </div>
-          <Link href="/catalog" className="text-sm font-semibold text-primary hover:text-secondary transition-colors">
+          <Link
+            href="/catalog"
+            className="text-sm font-semibold text-primary hover:text-secondary transition-colors"
+          >
             Ver catálogo
           </Link>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {products?.slice(0, 8)?.map((product, i) => (
-            <div
-              key={product?.id}
-              className="reveal-up"
-              style={{ transitionDelay: `${i * 60}ms` }}
-            >
+            <div key={product?.id} className="reveal-up" style={{ transitionDelay: `${i * 60}ms` }}>
               <ProductCard product={product} />
             </div>
           ))}

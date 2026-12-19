@@ -3,13 +3,13 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import Icon from '@/components/ui/AppIcon';
-import { PRODUCTS, CATEGORIES, BRANDS } from '@/lib/mockData';
+import { useRouter } from 'next/navigation';
+import { categoryHref, type Category, type CatalogProduct } from '@/lib/catalog';
 
 const SORT_OPTIONS = [
   { value: 'featured', label: 'Destacados' },
   { value: 'price-asc', label: 'Precio: menor a mayor' },
   { value: 'price-desc', label: 'Precio: mayor a menor' },
-  { value: 'rating', label: 'Mejor calificados' },
   { value: 'discount', label: 'Mayor descuento' },
 ];
 
@@ -22,16 +22,23 @@ const PRICE_RANGES = [
 ];
 
 export default function CatalogContent({
-  initialCategory,
+  categories,
+  selectedCategory,
+  products,
+  error,
   offers,
 }: {
-  initialCategory: string;
+  categories: Category[];
+  selectedCategory?: string;
+  products: CatalogProduct[];
+  error?: string;
   offers: boolean;
 }) {
-  const [selectedCategory, setSelectedCategory] = useState(
-    CATEGORIES.some((category) => category.id === initialCategory) ? initialCategory : 'all'
+  const router = useRouter();
+  const brands = useMemo(
+    () => Array.from(new Set(products.map((p) => p.brand).filter(Boolean))).sort(),
+    [products]
   );
-  const [onlyOffers, setOnlyOffers] = useState(offers);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<{ min: number; max: number } | null>(null);
   const [onlyAvailable, setOnlyAvailable] = useState(false);
@@ -41,15 +48,12 @@ export default function CatalogContent({
   const ITEMS_PER_PAGE = 12;
 
   const filteredProducts = useMemo(() => {
-    let result = [...PRODUCTS];
-    if (selectedCategory === 'gaming') result = result.filter((p) => p.gaming);
-    else if (selectedCategory !== 'all')
-      result = result.filter((p) => p.category === selectedCategory);
-    if (onlyOffers) result = result.filter((p) => p.offer);
+    let result = [...products];
+    if (offers) result = result.filter((p) => p.offer);
     if (selectedBrands.length > 0) result = result.filter((p) => selectedBrands.includes(p.brand));
     if (priceRange)
       result = result.filter((p) => p.price >= priceRange.min && p.price <= priceRange.max);
-    if (onlyAvailable) result = result.filter((p) => p.stock > 0);
+    if (onlyAvailable) result = result.filter((p) => p.availability === 'Disponible');
 
     switch (sort) {
       case 'price-asc':
@@ -58,9 +62,6 @@ export default function CatalogContent({
       case 'price-desc':
         result.sort((a, b) => b.price - a.price);
         break;
-      case 'rating':
-        result.sort((a, b) => b.rating - a.rating);
-        break;
       case 'discount':
         result.sort((a, b) => (b.discount || 0) - (a.discount || 0));
         break;
@@ -68,7 +69,7 @@ export default function CatalogContent({
         result.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     }
     return result;
-  }, [selectedCategory, selectedBrands, priceRange, onlyAvailable, onlyOffers, sort]);
+  }, [products, selectedBrands, priceRange, onlyAvailable, offers, sort]);
 
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
   const paginatedProducts = filteredProducts.slice(
@@ -91,59 +92,50 @@ export default function CatalogContent({
           Categoría
         </h3>
         <div className="flex flex-col gap-1">
-          <button
-            onClick={() => {
-              setSelectedCategory('all');
-              setPage(1);
-            }}
-            className={`text-left text-sm px-3 py-2 rounded-lg transition-all ${
-              selectedCategory === 'all'
-                ? 'bg-primary text-white font-semibold'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            }`}
-          >
-            Todas las categorías
-          </button>
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => {
-                setSelectedCategory(cat.id);
-                setPage(1);
-              }}
-              className={`text-left text-sm px-3 py-2 rounded-lg transition-all ${
-                selectedCategory === cat.id
-                  ? 'bg-primary text-white font-semibold'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+          {[{ name: 'Todas las categorías', slug: undefined }, ...categories].map(
+            ({ slug, name }) => (
+              <Link
+                key={slug ?? ''}
+                href={categoryHref(slug)}
+                prefetch={false}
+                aria-current={selectedCategory === slug ? 'page' : undefined}
+                onClick={() => setMobileFiltersOpen(false)}
+                className={`text-left text-sm px-3 py-2 rounded-lg transition-all ${
+                  selectedCategory === slug
+                    ? 'bg-primary text-white font-semibold'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                }`}
+              >
+                {name}
+              </Link>
+            )
+          )}
         </div>
       </div>
 
       {/* Brands */}
-      <div>
-        <h3 className="text-sm font-bold text-foreground mb-3 uppercase tracking-wider">Marca</h3>
-        <div className="flex flex-col gap-2">
-          {BRANDS.map((brand) => (
-            <label key={brand} className="flex items-center gap-2 cursor-pointer group">
-              <input
-                type="checkbox"
-                className="filter-checkbox w-4 h-4 rounded"
-                checked={selectedBrands.includes(brand)}
-                onChange={() => toggleBrand(brand)}
-              />
-              <span
-                className={`text-sm transition-colors ${selectedBrands.includes(brand) ? 'text-foreground font-semibold' : 'text-muted-foreground group-hover:text-foreground'}`}
-              >
-                {brand}
-              </span>
-            </label>
-          ))}
+      {brands.length > 0 && (
+        <div>
+          <h3 className="text-sm font-bold text-foreground mb-3 uppercase tracking-wider">Marca</h3>
+          <div className="flex flex-col gap-2">
+            {brands.map((brand) => (
+              <label key={brand} className="flex items-center gap-2 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  className="filter-checkbox w-4 h-4 rounded"
+                  checked={selectedBrands.includes(brand)}
+                  onChange={() => toggleBrand(brand)}
+                />
+                <span
+                  className={`text-sm transition-colors ${selectedBrands.includes(brand) ? 'text-foreground font-semibold' : 'text-muted-foreground group-hover:text-foreground'}`}
+                >
+                  {brand}
+                </span>
+              </label>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Price */}
       <div>
@@ -182,60 +174,23 @@ export default function CatalogContent({
       </div>
 
       {/* Availability */}
-      <div>
-        <h3 className="text-sm font-bold text-foreground mb-3 uppercase tracking-wider">
-          Disponibilidad
-        </h3>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            className="filter-checkbox w-4 h-4 rounded"
-            checked={onlyAvailable}
-            onChange={() => {
-              setOnlyAvailable(!onlyAvailable);
-              setPage(1);
-            }}
-          />
-          <span className="text-sm text-muted-foreground">Solo disponibles</span>
-        </label>
-      </div>
-
-      {/* Laptop-specific filters (shown when category = laptops) */}
-      {selectedCategory === 'laptops' && (
+      {products.length > 0 && (
         <div>
           <h3 className="text-sm font-bold text-foreground mb-3 uppercase tracking-wider">
-            Laptops
+            Disponibilidad
           </h3>
-          <div className="flex flex-col gap-3">
-            {[
-              {
-                label: 'Procesador',
-                options: [
-                  'Intel Core i5',
-                  'Intel Core i7',
-                  'Intel Core i9',
-                  'AMD Ryzen 5',
-                  'AMD Ryzen 7',
-                ],
-              },
-              { label: 'RAM', options: ['8 GB', '16 GB', '32 GB'] },
-              { label: 'SSD', options: ['256 GB', '512 GB', '1 TB', '2 TB'] },
-            ].map((filter) => (
-              <div key={filter.label}>
-                <p className="text-xs font-semibold text-muted-foreground mb-1.5">{filter.label}</p>
-                <div className="flex flex-wrap gap-1">
-                  {filter.options.map((opt) => (
-                    <button
-                      key={opt}
-                      className="text-xs px-2 py-1 rounded border border-border bg-muted hover:border-primary hover:text-primary transition-all"
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              className="filter-checkbox w-4 h-4 rounded"
+              checked={onlyAvailable}
+              onChange={() => {
+                setOnlyAvailable(!onlyAvailable);
+                setPage(1);
+              }}
+            />
+            <span className="text-sm text-muted-foreground">Solo disponibles</span>
+          </label>
         </div>
       )}
     </div>
@@ -261,11 +216,10 @@ export default function CatalogContent({
                 <h2 className="font-bold text-foreground">Filtros</h2>
                 <button
                   onClick={() => {
-                    setSelectedCategory('all');
+                    if (selectedCategory || offers) router.push('/catalog');
                     setSelectedBrands([]);
                     setPriceRange(null);
                     setOnlyAvailable(false);
-                    setOnlyOffers(false);
                     setPage(1);
                   }}
                   className="text-xs text-primary hover:text-secondary font-semibold"
@@ -284,28 +238,25 @@ export default function CatalogContent({
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-xl font-bold text-foreground">
-                {onlyOffers
+                {offers
                   ? 'Ofertas'
-                  : selectedCategory === 'all'
-                    ? 'Todos los productos'
-                    : CATEGORIES.find((c) => c.id === selectedCategory)?.name}
+                  : selectedCategory
+                    ? (categories.find((c) => c.slug === selectedCategory)?.name ??
+                      selectedCategory)
+                    : 'Todos los productos'}
               </h1>
-              <p className="text-sm text-muted-foreground">
-                {filteredProducts.length} productos encontrados
-              </p>
-              {onlyOffers && (
-                <button
-                  className="text-sm font-bold underline"
-                  onClick={() => {
-                    setOnlyOffers(false);
-                    setPage(1);
-                  }}
-                >
+              {!error && (
+                <p className="text-sm text-muted-foreground">
+                  {filteredProducts.length} productos encontrados
+                </p>
+              )}
+              {offers && (
+                <Link href={categoryHref(selectedCategory)} className="text-sm font-bold underline">
                   Quitar filtro de ofertas
-                </button>
+                </Link>
               )}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 onClick={() => setMobileFiltersOpen(true)}
                 className="lg:hidden flex items-center gap-2 btn-secondary text-sm py-2 px-3"
@@ -319,7 +270,8 @@ export default function CatalogContent({
                   setSort(e.target.value);
                   setPage(1);
                 }}
-                className="input-field w-auto text-sm py-2"
+                aria-label="Ordenar productos"
+                className="input-field min-w-0 w-auto text-sm py-2"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -331,15 +283,25 @@ export default function CatalogContent({
           </div>
 
           {/* Products grid */}
-          {paginatedProducts.length === 0 ? (
+          {error ? (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+              {error}
+            </p>
+          ) : paginatedProducts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Icon
                 name="MagnifyingGlassIcon"
                 size={48}
                 className="text-muted-foreground/30 mb-4"
               />
-              <p className="text-lg font-bold text-foreground">Sin resultados</p>
-              <p className="text-muted-foreground text-sm">Intenta ajustar los filtros</p>
+              <p className="text-lg font-bold text-foreground">
+                {selectedCategory && products.length === 0
+                  ? 'No hay productos en esta categoría'
+                  : 'Sin resultados'}
+              </p>
+              {products.length > 0 && (
+                <p className="text-muted-foreground text-sm">Intenta ajustar los filtros</p>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -351,7 +313,7 @@ export default function CatalogContent({
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 mt-10">
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-10">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
@@ -386,7 +348,7 @@ export default function CatalogContent({
 
       {/* Mobile filters overlay */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-[60] lg:hidden">
           <div
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={() => setMobileFiltersOpen(false)}

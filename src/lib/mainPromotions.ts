@@ -1,3 +1,5 @@
+import { apiUrl } from './api';
+
 interface PromotionResponse {
   id: string;
   name: string;
@@ -47,17 +49,8 @@ function buttonHref(label: string, href: string) {
 }
 
 export async function getMainPromotions(): Promise<MainPromotion[]> {
-  const baseUrl =
-    process.env.SURNOVA_API_URL?.trim() ||
-    (process.env.NODE_ENV === 'development'
-      ? 'http://127.0.0.1:8000/api/v1'
-      : 'https://surnova-api.vercel.app/api/v1');
-
   try {
-    const apiUrl = new URL(baseUrl);
-    const basePath = apiUrl.pathname.replace(/\/+$/, '');
-    apiUrl.pathname = basePath.endsWith('/api/v1') ? `${basePath}/` : `${basePath}/api/v1/`;
-    const endpoint = new URL('main-promotions/', apiUrl);
+    const endpoint = apiUrl('main-promotions/');
     endpoint.searchParams.set('page_size', '100');
     const response = await fetch(endpoint, {
       cache: 'no-store',
