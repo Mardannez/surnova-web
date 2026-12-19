@@ -3,42 +3,47 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import AppImage from '@/components/ui/AppImage';
 import Icon from '@/components/ui/AppIcon';
-import ProductCard from '@/components/ProductCard';
-import { PRODUCTS, formatPrice, type Product } from '@/lib/mockData';
+import { categoryHref, formatPrice, type CatalogProduct } from '@/lib/catalog';
+import { AvailabilityAction, AvailabilityBadge } from '@/components/ProductAvailability';
+import { enterpriseWhatsApp } from '@/lib/site';
 import TechnicalSpecifications from './TechnicalSpecifications';
 
-export default function ProductDetailContent({ product }: { product: Product }) {
-  const relatedProducts = PRODUCTS?.filter(p => p?.category === product?.category && p?.id !== product?.id)?.slice(0, 4);
+export default function ProductDetailContent({
+  product: item,
+  children,
+}: {
+  product: CatalogProduct;
+  children: React.ReactNode;
+}) {
+  const [selectedSku, setSelectedSku] = useState(item.sku);
+  const variant = item.variants.find((option) => option.sku === selectedSku);
+  const product = { ...item, ...variant };
+  const available = product.availability === 'Disponible';
+  const rating = product.rating;
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [favorited, setFavorited] = useState(false);
-  const [addedToCart, setAddedToCart] = useState(false);
-
-  const isExternal = product?.inventoryType === 'external';
-  const savings = product?.originalPrice ? product?.originalPrice - product?.price : 0;
-
-  const handleAddToCart = () => {
-    setAddedToCart(true);
-    setTimeout(() => setAddedToCart(false), 2000);
-  };
-
-  const handleWhatsApp = () => {
-    const msg = encodeURIComponent(
-      `Hola SURNOVA, estoy interesado en ${product?.name}, SKU ${product?.sku}.`
-    );
-    window.open(`https://wa.me/50499999999?text=${msg}`, '_blank');
-  };
+  const savings = product.originalPrice ? product.originalPrice - product.price : 0;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6 flex-wrap">
-        <Link href="/" className="hover:text-foreground transition-colors">Inicio</Link>
+        <Link href="/" className="hover:text-foreground transition-colors">
+          Inicio
+        </Link>
         <Icon name="ChevronRightIcon" size={14} />
-        <Link href="/catalog" className="hover:text-foreground transition-colors">Catálogo</Link>
+        <Link href="/catalog" className="hover:text-foreground transition-colors">
+          Catálogo
+        </Link>
         <Icon name="ChevronRightIcon" size={14} />
-        <Link href={`/catalog?category=${product?.category}`} className="hover:text-foreground transition-colors capitalize">{product?.category}</Link>
+        <Link
+          href={categoryHref(product.category)}
+          className="hover:text-foreground transition-colors"
+        >
+          {product.categoryName ?? product.category}
+        </Link>
         <Icon name="ChevronRightIcon" size={14} />
         <span className="text-foreground font-medium truncate max-w-[200px]">{product?.name}</span>
       </nav>
@@ -48,6 +53,7 @@ export default function ProductDetailContent({ product }: { product: Product }) 
           <div className="relative overflow-hidden rounded-2xl bg-muted border border-border aspect-square">
             <AppImage
               src={product?.images?.[selectedImage]}
+              key={selectedImage}
               alt={`${product?.name} - imagen ${selectedImage + 1} - SURNOVA Honduras`}
               fill
               priority
@@ -67,7 +73,9 @@ export default function ProductDetailContent({ product }: { product: Product }) 
                   key={i}
                   onClick={() => setSelectedImage(i)}
                   className={`relative w-20 h-20 rounded-xl overflow-hidden border-2 transition-all ${
-                    selectedImage === i ? 'border-primary shadow-md' : 'border-border hover:border-primary/50'
+                    selectedImage === i
+                      ? 'border-primary shadow-md'
+                      : 'border-border hover:border-primary/50'
                   }`}
                 >
                   <AppImage
@@ -84,144 +92,169 @@ export default function ProductDetailContent({ product }: { product: Product }) 
         </div>
 
         {/* Info */}
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           {/* Brand & SKU */}
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{product?.brand}</span>
-            <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded font-mono">SKU: {product?.sku}</span>
+          <div className="flex flex-wrap gap-2 items-center justify-between">
+            <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest">
+              {product?.brand}
+            </span>
+            <span className="max-w-full break-all text-xs text-muted-foreground bg-muted px-2 py-1 rounded font-mono">
+              SKU: {product?.sku}
+            </span>
           </div>
 
           {/* Name */}
-          <h1 className="text-2xl md:text-3xl font-extrabold text-foreground leading-tight">{product?.name}</h1>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-foreground leading-tight">
+            {product?.name}
+          </h1>
 
+          {item.variants.length > 1 && (
+            <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">
+              Variante
+              <select
+                className="input-field min-w-0"
+                value={selectedSku}
+                onChange={(event) => {
+                  setSelectedSku(event.currentTarget.value);
+                  setQuantity(1);
+                }}
+              >
+                {item.variants.map((option) => (
+                  <option key={option.sku} value={option.sku}>
+                    {option.model ? option.model + ' · ' : ''}
+                    {option.sku}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {/* Model */}
-          <p className="text-sm text-muted-foreground">Modelo: <span className="font-semibold text-foreground">{product?.model}</span></p>
+          <p className="text-sm text-muted-foreground">
+            Modelo: <span className="font-semibold text-foreground">{product?.model}</span>
+          </p>
 
           {/* Rating */}
-          <div className="flex items-center gap-2">
-            <div className="flex">
-              {[...Array(5)]?.map((_, i) => (
-                <Icon
-                  key={i}
-                  name="StarIcon"
-                  variant={i < Math.floor(product?.rating) ? 'solid' : 'outline'}
-                  size={16}
-                  className={i < Math.floor(product?.rating) ? 'text-amber-400' : 'text-muted-foreground/30'}
-                />
-              ))}
+          {rating != null && (
+            <div className="flex items-center gap-2">
+              <div className="flex">
+                {[...Array(5)]?.map((_, i) => (
+                  <Icon
+                    key={i}
+                    name="StarIcon"
+                    variant={i < Math.floor(rating) ? 'solid' : 'outline'}
+                    size={16}
+                    className={
+                      i < Math.floor(rating) ? 'text-amber-400' : 'text-muted-foreground/30'
+                    }
+                  />
+                ))}
+              </div>
+              <span className="text-sm font-semibold text-foreground">{product?.rating}</span>
+              <span className="text-sm text-muted-foreground">({product?.reviews} reseñas)</span>
             </div>
-            <span className="text-sm font-semibold text-foreground">{product?.rating}</span>
-            <span className="text-sm text-muted-foreground">({product?.reviews} reseñas)</span>
-          </div>
+          )}
+          {product.slug && <p>{product.description}</p>}
 
           {/* Price */}
           <div className="bg-muted/50 rounded-xl p-4 flex flex-col gap-2">
             <div className="flex items-baseline gap-3">
-              <span className="text-4xl font-extrabold text-foreground">{formatPrice(product?.price)}</span>
+              <span className="text-4xl font-extrabold text-foreground">
+                {formatPrice(product?.price)}
+              </span>
               {product?.originalPrice && (
-                <span className="text-lg text-muted-foreground line-through">{formatPrice(product?.originalPrice)}</span>
+                <span className="text-lg text-muted-foreground line-through">
+                  {formatPrice(product?.originalPrice)}
+                </span>
               )}
             </div>
             {savings > 0 && (
               <div className="flex items-center gap-2">
                 <span className="badge-discount">-{product?.discount}%</span>
-                <span className="text-sm font-semibold text-green-600">Ahorras {formatPrice(savings)}</span>
+                <span className="text-sm font-semibold text-green-600">
+                  Ahorras {formatPrice(savings)}
+                </span>
               </div>
             )}
           </div>
 
           {/* Availability */}
-          <div className="flex items-center gap-3">
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold ${
-              product?.stock === 0
-                ? 'bg-red-100 text-red-700'
-                : isExternal
-                ? 'bg-amber-100 text-amber-700' :'bg-green-100 text-green-700'
-            }`}>
-              <span className={`w-2 h-2 rounded-full ${
-                product?.stock === 0 ? 'bg-red-500' : isExternal ? 'bg-amber-500' : 'bg-green-500'
-              }`} />
-              {product?.stock === 0 ? 'Sin stock' : isExternal ? 'Disponible bajo pedido' : 'Disponible'}
-            </div>
-            {isExternal && (
-              <span className="text-xs text-muted-foreground">Entrega estimada: 2 a 4 días</span>
+          <div className="flex flex-wrap items-center gap-3" aria-live="polite">
+            <AvailabilityBadge status={product.availability} />
+            {product.warranty && (
+              <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                <Icon name="ShieldCheckIcon" size={14} className="text-primary" />
+                {product.warranty}
+              </span>
             )}
-            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-              <Icon name="ShieldCheckIcon" size={14} className="text-primary" />
-              <span>{product?.warranty}</span>
-            </div>
           </div>
 
           {/* Quantity */}
-          <div className="flex items-center gap-4">
-            <span className="text-sm font-semibold text-foreground">Cantidad:</span>
-            <div className="flex items-center border border-border rounded-lg overflow-hidden">
-              <button
-                onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                className="w-10 h-10 flex items-center justify-center hover:bg-muted transition-colors"
-              >
-                <Icon name="MinusIcon" size={16} />
-              </button>
-              <span className="w-12 h-10 flex items-center justify-center font-bold text-sm border-x border-border">
-                {quantity}
-              </span>
-              <button
-                onClick={() => setQuantity(q => Math.min(product?.stock || 99, q + 1))}
-                className="w-10 h-10 flex items-center justify-center hover:bg-muted transition-colors"
-              >
-                <Icon name="PlusIcon" size={16} />
-              </button>
+          {available && (
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-semibold text-foreground">Cantidad:</span>
+              <div className="flex items-center border border-border rounded-lg overflow-hidden">
+                <button
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="w-10 h-10 flex items-center justify-center hover:bg-muted transition-colors"
+                >
+                  <Icon name="MinusIcon" size={16} />
+                </button>
+                <span className="w-12 h-10 flex items-center justify-center font-bold text-sm border-x border-border">
+                  {quantity}
+                </span>
+                <button
+                  onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                  className="w-10 h-10 flex items-center justify-center hover:bg-muted transition-colors"
+                >
+                  <Icon name="PlusIcon" size={16} />
+                </button>
+              </div>
             </div>
-          </div>
-
+          )}
           {/* Actions */}
           <div className="flex flex-col gap-3">
             <div className="flex gap-3">
-              <button
-                onClick={handleAddToCart}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all ${
-                  addedToCart
-                    ? 'bg-green-500 text-white' :'bg-primary text-white hover:bg-secondary'
-                }`}
-              >
-                <Icon name={addedToCart ? 'CheckIcon' : 'ShoppingCartIcon'} size={18} />
-                {addedToCart ? '¡Agregado!' : 'Agregar al carrito'}
-              </button>
+              <AvailabilityAction
+                key={product.sku}
+                status={product.availability}
+                name={product.name}
+                sku={product.sku}
+              />
               <button
                 onClick={() => setFavorited(!favorited)}
                 className={`w-12 h-12 flex items-center justify-center rounded-xl border-2 transition-all ${
-                  favorited ? 'border-red-400 bg-red-50 text-red-500' : 'border-border hover:border-primary text-muted-foreground'
+                  favorited
+                    ? 'border-red-400 bg-red-50 text-red-500'
+                    : 'border-border hover:border-primary text-muted-foreground'
                 }`}
                 aria-label="Favoritos"
               >
                 <Icon name="HeartIcon" variant={favorited ? 'solid' : 'outline'} size={20} />
               </button>
             </div>
-            <Link href="/checkout" className="btn-primary w-full py-3 text-base justify-center">
-              Comprar ahora
-            </Link>
-            <button
-              onClick={handleWhatsApp}
-              className="flex items-center justify-center gap-2 py-3 rounded-xl border border-green-300 bg-green-50 text-green-700 font-bold text-sm hover:bg-green-100 transition-all"
-            >
-              <Icon name="ChatBubbleLeftRightIcon" size={18} />
-              Consultar por WhatsApp
-            </button>
+            {available && (
+              <>
+                <Link href="/checkout" className="btn-primary w-full py-3 text-base justify-center">
+                  Comprar ahora
+                </Link>
+                <a
+                  href={enterpriseWhatsApp(
+                    `Hola SURNOVA, estoy interesado en ${product.name}, SKU ${product.sku}.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 py-3 rounded-xl border border-green-300 bg-green-50 text-green-700 font-bold text-sm hover:bg-green-100 transition-all"
+                >
+                  <Icon name="ChatBubbleLeftRightIcon" size={18} />
+                  Consultar por WhatsApp
+                </a>
+              </>
+            )}
           </div>
         </div>
       </div>
       <TechnicalSpecifications specs={product.specs} />
-      {/* Related */}
-      {relatedProducts?.length > 0 && (
-        <div>
-          <h2 className="text-xl font-bold text-foreground mb-6">Productos relacionados</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {relatedProducts?.map(p => (
-              <ProductCard key={p?.id} product={p} />
-            ))}
-          </div>
-        </div>
-      )}
+      {children}
     </div>
   );
 }

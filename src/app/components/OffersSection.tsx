@@ -2,17 +2,17 @@
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import AppImage from '@/components/ui/AppImage';
+import { AvailabilityBadge } from '@/components/ProductAvailability';
 
-import { getOfferProducts, formatPrice } from '@/lib/mockData';
+import { formatPrice, productHref, type CatalogProduct } from '@/lib/catalog';
 
-export default function OffersSection() {
+export default function OffersSection({ products }: { products: CatalogProduct[] }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const products = getOfferProducts()?.slice(0, 4);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach(entry => {
+        entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const items = entry.target.querySelectorAll('.reveal-up');
             items.forEach((el, i) => {
@@ -35,7 +35,9 @@ export default function OffersSection() {
         <div className="reveal-up flex items-end justify-between mb-8">
           <div className="flex items-center gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-red-500 mb-1">Tiempo limitado</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-red-500 mb-1">
+                Tiempo limitado
+              </p>
               <h2 className="text-section-title text-foreground">Ofertas SURNOVA</h2>
             </div>
             <div className="hidden sm:flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-lg px-3 py-1.5">
@@ -43,7 +45,10 @@ export default function OffersSection() {
               <span className="text-xs font-bold text-red-600">ACTIVAS</span>
             </div>
           </div>
-          <Link href="/catalog?filter=ofertas" className="text-sm font-semibold text-primary hover:text-secondary transition-colors">
+          <Link
+            href="/catalog?filter=ofertas"
+            className="text-sm font-semibold text-primary hover:text-secondary transition-colors"
+          >
             Ver todas
           </Link>
         </div>
@@ -55,7 +60,7 @@ export default function OffersSection() {
             return (
               <Link
                 key={product?.id}
-                href={`/product-detail?sku=${product?.sku}`}
+                href={productHref(product)}
                 className="reveal-up group block"
                 style={{ transitionDelay: `${i * 80}ms` }}
               >
@@ -77,15 +82,26 @@ export default function OffersSection() {
                   </div>
                   {/* Info */}
                   <div className="p-4">
-                    <p className="text-xs text-muted-foreground font-semibold mb-1">{product?.brand}</p>
-                    <p className="text-sm font-bold text-foreground line-clamp-2 mb-3">{product?.name}</p>
+                    <AvailabilityBadge status={product.availability} />
+                    <p className="text-xs text-muted-foreground font-semibold mb-1">
+                      {product?.brand}
+                    </p>
+                    <p className="text-sm font-bold text-foreground line-clamp-2 mb-3">
+                      {product?.name}
+                    </p>
                     <div className="flex items-center gap-2 mb-2">
-                      <p className="text-lg font-extrabold text-foreground">{formatPrice(product?.price)}</p>
+                      <p className="text-lg font-extrabold text-foreground">
+                        {formatPrice(product?.price)}
+                      </p>
                     </div>
                     {product?.originalPrice && (
                       <div className="flex items-center gap-2">
-                        <p className="text-xs text-muted-foreground line-through">{formatPrice(product?.originalPrice)}</p>
-                        <span className="text-xs font-bold text-green-600">Ahorras {formatPrice(savings)}</span>
+                        <p className="text-xs text-muted-foreground line-through">
+                          {formatPrice(product?.originalPrice)}
+                        </p>
+                        <span className="text-xs font-bold text-green-600">
+                          Ahorras {formatPrice(savings)}
+                        </span>
                       </div>
                     )}
                   </div>
