@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import '../styles/tailwind.css';
 import CartProvider from '@/components/CartProvider';
+import { siteName, siteUrl } from '@/lib/site';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -17,17 +18,20 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
-  title: 'SURNOVA — Tecnología que transforma | Honduras',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || siteUrl),
+  title: siteName,
+  applicationName: siteName,
+  appleWebApp: { title: siteName },
   description:
     'Compra laptops, computadoras, gaming y componentes en SURNOVA. La tienda tecnológica moderna de Honduras con cobertura nacional. Laptops Honduras, Gaming Honduras.',
   keywords:
     'laptops Honduras, computadoras Honduras, gaming Honduras, componentes PC Honduras, laptops Choluteca, computadoras Choluteca, SURNOVA',
   openGraph: {
-    title: 'SURNOVA — Tecnología que transforma',
+    title: 'SURNOVATECH - Tecnología que transforma',
+    siteName,
     description:
       'Laptops, computadoras, gaming y componentes. Tienda tecnológica con cobertura nacional en Honduras.',
-    images: [{ url: '/icons/icon-512x512.png', width: 512, height: 512, alt: 'SURNOVA' }],
+    images: [{ url: '/icons/icon-512x512.png', width: 512, height: 512, alt: siteName }],
     locale: 'es_HN',
     type: 'website',
   },
