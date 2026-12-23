@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Availability } from '@/lib/catalog';
 import { enterpriseWhatsApp } from '@/lib/site';
 import Icon from './ui/AppIcon';
+import { useCart } from './CartProvider';
 
 const badgeColors: Record<Availability, string> = {
   Disponible: 'bg-green-100 text-green-800',
@@ -26,11 +27,17 @@ export function AvailabilityAction({
   status,
   name,
   sku,
+  variantId,
+  quantity = 1,
 }: {
   status: Availability;
   name: string;
   sku: string;
+  variantId?: string;
+  quantity?: number;
 }) {
+  const { execute, busy, error } = useCart();
+  const [attempted, setAttempted] = useState(false);
   const [added, setAdded] = useState(false);
   useEffect(() => {
     if (!added) return;
@@ -55,7 +62,7 @@ export function AvailabilityAction({
       </a>
     );
   }
-  if (status !== 'Disponible') {
+  if (status !== 'Disponible' || !variantId) {
     return (
       <button
         type="button"
@@ -67,13 +74,25 @@ export function AvailabilityAction({
     );
   }
   return (
-    <button
-      type="button"
-      onClick={() => setAdded(true)}
-      className={`${style} text-white ${added ? 'bg-green-700' : 'bg-primary hover:bg-secondary'}`}
-    >
-      <Icon name={added ? 'CheckIcon' : 'ShoppingCartIcon'} size={17} className="shrink-0" />
-      {added ? '¡Agregado!' : 'Agregar al carrito'}
-    </button>
+    <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setAttempted(true);
+          setAdded(false);
+          setAdded(await execute({ action: 'add', variant: variantId, quantity }));
+        }}
+        className={`${style} text-white ${added ? 'bg-green-700' : 'bg-primary hover:bg-secondary'}`}
+      >
+        <Icon name={added ? 'CheckIcon' : 'ShoppingCartIcon'} size={17} className="shrink-0" />
+        {added ? '¡Agregado!' : 'Agregar al carrito'}
+      </button>
+      {attempted && error && (
+        <p className="text-xs text-red-800" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

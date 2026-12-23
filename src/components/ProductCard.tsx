@@ -101,6 +101,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <AvailabilityAction
             key={product.sku}
             status={product.availability}
+            variantId={product.variantId}
             name={product.name}
             sku={product.sku}
           />

@@ -67,7 +67,11 @@ export default async function ProductDetailPage({
       <Header />
       <main className="min-h-screen bg-background">
         {product ? (
-          <ProductDetailContent key={product.id} product={product}>
+          <ProductDetailContent
+            key={JSON.stringify([product.id, sku])}
+            product={product}
+            initialSku={typeof sku === 'string' ? sku : undefined}
+          >
             <Suspense fallback={null}>
               <RelatedProducts categorySlug={product.category} productId={product.id} />
             </Suspense>

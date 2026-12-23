@@ -4,6 +4,8 @@ import Link from 'next/link';
 import AppLogo from '@/components/ui/AppLogo';
 import Icon from '@/components/ui/AppIcon';
 import NavMenu from './NavMenu';
+import { useCart } from './CartProvider';
+import { units } from '@/lib/cart';
 import { enterprise } from '@/lib/divisions';
 import { categoryHref, type CatalogList, type Category } from '@/lib/catalog';
 
@@ -43,7 +45,8 @@ export default function Header({ categories }: { categories?: CatalogList<Catego
   );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [cartCount] = useState(2);
+  const { cart, authenticated, busy, execute } = useCart();
+  const cartCount = units(cart);
   const [searchValue, setSearchValue] = useState('');
 
   useEffect(() => {
@@ -82,12 +85,23 @@ export default function Header({ categories }: { categories?: CatalogList<Catego
                 Mi cuenta
               </Link>
               <span className="hidden text-white/20 min-[380px]:inline">|</span>
-              <Link
-                href="/sign-up-login"
-                className="text-xs text-white/60 hover:text-accent transition-colors"
-              >
-                Registrarse
-              </Link>
+              {authenticated ? (
+                <button
+                  type="button"
+                  className="text-xs text-white/80 hover:text-accent"
+                  disabled={busy}
+                  onClick={() => execute({ action: 'logout' })}
+                >
+                  Cerrar sesión
+                </button>
+              ) : (
+                <Link
+                  href="/sign-up-login"
+                  className="text-xs text-white/60 hover:text-accent transition-colors"
+                >
+                  Registrarse
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -154,6 +168,7 @@ export default function Header({ categories }: { categories?: CatalogList<Catego
               href="/cart"
               className="flex items-center justify-center w-10 h-10 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-all relative"
               title="Carrito"
+              aria-label={`Carrito, ${cartCount} ${cartCount === 1 ? 'artículo' : 'artículos'}`}
             >
               <Icon name="ShoppingCartIcon" size={20} />
               {cartCount > 0 && (
