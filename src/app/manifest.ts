@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { siteName } from '@/lib/site';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'SURNOVA',
-    short_name: 'SURNOVA',
+    name: siteName,
+    short_name: siteName,
     start_url: '/',
     theme_color: '#19192B',
     background_color: '#19192B',
