@@ -1,4 +1,4 @@
-import { apiUrl } from './api';
+import { apiFetch, apiUrl } from './api';
 import {
   preferredVariant,
   type Availability,
@@ -19,6 +19,7 @@ type ApiProduct = {
   price: string | number;
   featured: boolean;
   variants: {
+    id: string;
     availability: Availability;
     sku: string;
     name: string;
@@ -32,12 +33,7 @@ type ApiProduct = {
 class ApiError extends Error {}
 
 async function getJson(url: URL) {
-  const response = await fetch(url, {
-    cache: 'no-store',
-    redirect: 'error',
-    signal: AbortSignal.timeout(10000),
-    headers: { Accept: 'application/json' },
-  });
+  const response = await apiFetch(url);
   if (!response.ok) throw new ApiError('HTTP ' + response.status);
   return response.json();
 }
@@ -107,6 +103,7 @@ function toVariant(
   );
   const availability = variant?.availability;
   return {
+    variantId: variant?.id,
     sku: variant?.sku ?? '',
     model: variant?.name ?? '',
     availability:
@@ -143,6 +140,25 @@ function toProduct(item: ApiProduct): CatalogProduct {
 
 export function getProducts(category?: string) {
   return list('los productos', 'products/', toProduct, category);
+}
+
+export async function getCartProductPreviews() {
+  const { items } = await getProducts();
+  return Object.fromEntries(
+    items.flatMap((product) =>
+      product.variants
+        .filter((variant) => variant.variantId)
+        .map((variant) => [
+          variant.variantId,
+          {
+            slug: product.slug,
+            sku: variant.sku,
+            image: product.images[0],
+            originalPrice: variant.originalPrice,
+          },
+        ])
+    )
+  );
 }
 
 export async function getProduct(slug: string) {

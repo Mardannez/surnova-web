@@ -7,18 +7,27 @@ import { categoryHref, formatPrice, type CatalogProduct } from '@/lib/catalog';
 import { AvailabilityAction, AvailabilityBadge } from '@/components/ProductAvailability';
 import { enterpriseWhatsApp } from '@/lib/site';
 import TechnicalSpecifications from './TechnicalSpecifications';
+import { useRouter } from 'next/navigation';
+import { useCart } from '@/components/CartProvider';
 
 export default function ProductDetailContent({
   product: item,
+  initialSku,
   children,
 }: {
   product: CatalogProduct;
+  initialSku?: string;
   children: React.ReactNode;
 }) {
-  const [selectedSku, setSelectedSku] = useState(item.sku);
+  const [selectedSku, setSelectedSku] = useState(
+    item.variants.some((v) => v.sku === initialSku) ? initialSku! : item.sku
+  );
+  const { execute, busy, error } = useCart();
+  const [buying, setBuying] = useState(false);
+  const router = useRouter();
   const variant = item.variants.find((option) => option.sku === selectedSku);
   const product = { ...item, ...variant };
-  const available = product.availability === 'Disponible';
+  const available = product.availability === 'Disponible' && !!product.variantId;
   const rating = product.rating;
 
   const [selectedImage, setSelectedImage] = useState(0);
@@ -116,6 +125,7 @@ export default function ProductDetailContent({
                 value={selectedSku}
                 onChange={(event) => {
                   setSelectedSku(event.currentTarget.value);
+                  setBuying(false);
                   setQuantity(1);
                 }}
               >
@@ -194,6 +204,8 @@ export default function ProductDetailContent({
               <span className="text-sm font-semibold text-foreground">Cantidad:</span>
               <div className="flex items-center border border-border rounded-lg overflow-hidden">
                 <button
+                  aria-label="Disminuir cantidad"
+                  disabled={quantity <= 1 || busy}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   className="w-10 h-10 flex items-center justify-center hover:bg-muted transition-colors"
                 >
@@ -203,7 +215,9 @@ export default function ProductDetailContent({
                   {quantity}
                 </span>
                 <button
-                  onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                  aria-label="Aumentar cantidad"
+                  disabled={quantity >= 100 || busy}
+                  onClick={() => setQuantity((q) => Math.min(100, q + 1))}
                   className="w-10 h-10 flex items-center justify-center hover:bg-muted transition-colors"
                 >
                   <Icon name="PlusIcon" size={16} />
@@ -217,6 +231,8 @@ export default function ProductDetailContent({
               <AvailabilityAction
                 key={product.sku}
                 status={product.availability}
+                variantId={product.variantId}
+                quantity={quantity}
                 name={product.name}
                 sku={product.sku}
               />
@@ -234,9 +250,25 @@ export default function ProductDetailContent({
             </div>
             {available && (
               <>
-                <Link href="/checkout" className="btn-primary w-full py-3 text-base justify-center">
+                <button
+                  disabled={busy}
+                  onClick={async () => {
+                    setBuying(true);
+                    if (
+                      product.variantId &&
+                      (await execute({ action: 'add', variant: product.variantId, quantity }))
+                    )
+                      router.push('/cart');
+                  }}
+                  className="btn-primary w-full py-3 text-base justify-center"
+                >
                   Comprar ahora
-                </Link>
+                </button>
+                {buying && error && (
+                  <p role="alert" className="text-sm text-red-800">
+                    {error}
+                  </p>
+                )}
                 <a
                   href={enterpriseWhatsApp(
                     `Hola SURNOVA, estoy interesado en ${product.name}, SKU ${product.sku}.`

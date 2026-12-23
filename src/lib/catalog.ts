@@ -4,6 +4,7 @@ export type CatalogList<T> = { items: T[]; error?: string };
 export type Availability = 'Disponible' | 'Bajo pedido' | 'Agotado';
 
 export interface CatalogVariant {
+  variantId?: string;
   sku: string;
   model: string;
   availability: Availability;
